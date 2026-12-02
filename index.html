@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Build & Study SA | Hardware, Tools & School Stationery</title>
+  <!-- Tailwind CSS via CDN for rapid mobile-first styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons for crisp mobile UI icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brandNavy: '#1E293B',
+            brandOrange: '#EA580C',
+            brandOrangeLight: '#FFF7ED',
+            surfaceGray: '#F8FAFC',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gray-200 text-slate-800 antialiased selection:bg-orange-200">
+
+  <!-- Mobile App Container (Centered on desktop, full width on mobile) -->
+  <div class="max-w-md mx-auto min-h-screen bg-surfaceGray shadow-2xl relative pb-24 flex flex-col">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-30 bg-white border-b border-slate-100 px-4 py-3.5 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-brandNavy flex items-center justify-center text-white font-bold text-sm shadow-sm">
+            B&S
+          </div>
+          <h1 class="font-extrabold text-lg tracking-tight text-brandNavy">
+            Build & Study <span class="text-brandOrange">SA</span>
+          </h1>
+        </div>
+
+        <!-- Quick Mode Pill Badge -->
+        <button onclick="switchTab('owner')" id="headerModeBadge" class="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-orange-100 hover:text-brandOrange transition">
+          Storefront View
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="flex items-center gap-2.5">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input 
+            type="text" 
+            id="searchInput"
+            oninput="handleSearch()"
+            placeholder="Search drills, pencils, files, paint..." 
+            class="w-full bg-slate-100 text-sm rounded-xl pl-10 pr-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-brandOrange/40 focus:bg-white transition"
+          />
+        </div>
+        <button onclick="toggleSortMenu()" class="p-2.5 bg-slate-100 rounded-xl text-slate-700 hover:bg-orange-50 hover:text-brandOrange transition relative" title="Sort Products">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Sort Dropdown Pill Row -->
+      <div id="sortMenu" class="hidden pt-1 flex gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="setSort('popular')" class="sort-pill active text-xs px-3 py-1 rounded-full border border-slate-200 whitespace-nowrap">Popular</button>
+        <button onclick="setSort('price-asc')" class="sort-pill text-xs px-3 py-1 rounded-full border border-slate-200 whitespace-nowrap">Price: Low to High</button>
+        <button onclick="setSort('price-desc')" class="sort-pill text-xs px-3 py-1 rounded-full border border-slate-200 whitespace-nowrap">Price: High to Low</button>
+        <button onclick="setSort('deals')" class="sort-pill text-xs px-3 py-1 rounded-full border border-slate-200 whitespace-nowrap">On Sale</button>
+      </div>
+    </header>
+
+    <!-- ================= VIEW 1: SHOPPER STOREFRONT ================= -->
+    <main id="view-home" class="flex-1 px-4 pt-3 space-y-5">
+      
+      <!-- Promo Hero Banner -->
+      <div class="relative rounded-2xl overflow-hidden bg-gradient-to-r from-brandNavy via-slate-800 to-brandOrange p-4 text-white shadow-md">
+        <div class="max-w-[70%] space-y-1.5 relative z-10">
+          <span class="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider font-bold bg-white/20 px-2 py-0.5 rounded-full">
+            <i data-lucide="flame" class="w-3 h-3 text-orange-300"></i> Back to School & DIY Deals
+          </span>
+          <h2 class="text-lg font-extrabold leading-snug">Gear up for Class & the Workshop</h2>
+          <p class="text-xs text-slate-200">Up to 25% off Makita tools & Staedtler school packs.</p>
+          <button onclick="filterByCategory('All')" class="mt-1 inline-block bg-white text-brandNavy font-bold text-xs px-3.5 py-1.5 rounded-lg shadow hover:bg-orange-50 transition">
+            Shop All Deals
+          </button>
+        </div>
+        <i data-lucide="hammer" class="w-24 h-24 text-white/10 absolute -right-2 -bottom-3 rotate-12"></i>
+      </div>
+
+      <!-- Categories Grid (4x2 Mobile Grid like your screenshot) -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="font-bold text-sm text-brandNavy flex items-center gap-1.5">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-brandOrange"></i> Categories
+          </h3>
+          <button onclick="filterByCategory('All')" class="text-xs font-semibold text-brandOrange">Reset Filter</button>
+        </div>
+
+        <div id="categoryGrid" class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100 grid grid-cols-4 gap-y-3 gap-x-2">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+
+      <!-- Recommended / Filtered Products Grid -->
+      <section>
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 id="productSectionTitle" class="font-bold text-sm text-brandNavy flex items-center gap-1.5">
+            <i data-lucide="thumbs-up" class="w-4 h-4 text-brandOrange"></i> Recommended for You
+          </h3>
+          <span id="productCount" class="text-xs text-slate-400">8 items</span>
+        </div>
+
+        <!-- 2-Column Mobile Product Grid -->
+        <div id="productGrid" class="grid grid-cols-2 gap-3">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="emptyState" class="hidden text-center py-10 bg-white rounded-2xl border border-slate-100">
+          <i data-lucide="package-search" class="w-10 h-10 text-slate-300 mx-auto mb-2"></i>
+          <p class="text-sm font-semibold text-slate-600">No products found</p>
+          <p class="text-xs text-slate-400 mt-1">Try searching for "drill", "pencils", or "tape"</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= VIEW 2: SHOPPING CART ================= -->
+    <main id="view-cart" class="hidden flex-1 px-4 pt-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-bold text-brandNavy">Your Cart</h2>
+        <button onclick="clearCart()" class="text-xs text-red-500 font-medium">Clear All</button>
+      </div>
+
+      <div id="cartItemsContainer" class="space-y-2.5">
+        <!-- Cart items rendered here -->
+      </div>
+
+      <!-- Checkout Summary Box -->
+      <div id="cartSummaryBox" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <div class="flex justify-between text-xs text-slate-500">
+          <span>Subtotal</span>
+          <span id="cartSubtotal">R 0.00</span>
+        </div>
+        <div class="flex justify-between text-xs text-slate-500">
+          <span>SA Courier Delivery</span>
+          <span id="cartDelivery" class="text-emerald-600 font-medium">FREE</span>
+        </div>
+        <div class="border-t border-slate-100 pt-2 flex justify-between font-bold text-base text-brandNavy">
+          <span>Total (Incl. VAT)</span>
+          <span id="cartTotal">R 0.00</span>
+        </div>
+        <button onclick="checkoutDemo()" class="w-full bg-brandOrange text-white font-bold py-3 rounded-xl shadow-md hover:bg-orange-600 transition flex items-center justify-center gap-2 text-sm mt-2">
+          <i data-lucide="lock" class="w-4 h-4"></i> Checkout with Payfast / Yoco
+        </button>
+      </div>
+    </main>
+
+    <!-- ================= VIEW 3: STORE OWNER ADMIN PORTAL ================= -->
+    <main id="view-owner" class="hidden flex-1 px-4 pt-4 space-y-4">
+      <div class="bg-brandNavy text-white rounded-2xl p-4 shadow-md flex items-center justify-between">
+        <div>
+          <span class="text-[10px] uppercase tracking-wider bg-brandOrange px-2 py-0.5 rounded font-bold">Owner Dashboard</span>
+          <h2 class="text-base font-bold mt-1">Manage Store Inventory</h2>
+          <p class="text-xs text-slate-300">Add, edit, or remove products instantly.</p>
+        </div>
+        <button onclick="openProductForm()" class="bg-brandOrange hover:bg-orange-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow flex items-center gap-1.5 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> Add Item
+        </button>
+      </div>
+
+      <!-- Quick Stats Strip -->
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-white p-2.5 rounded-xl border border-slate-100">
+          <p class="text-[11px] text-slate-400">Total Products</p>
+          <p id="statTotalProducts" class="font-bold text-base text-brandNavy">0</p>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-100">
+          <p class="text-[11px] text-slate-400">Low Stock</p>
+          <p id="statLowStock" class="font-bold text-base text-amber-600">0</p>
+        </div>
+        <div class="bg-white p-2.5 rounded-xl border border-slate-100">
+          <p class="text-[11px] text-slate-400">Categories</p>
+          <p class="font-bold text-base text-emerald-600">8</p>
+        </div>
+      </div>
+
+      <!-- Owner Product Management List -->
+      <div class="space-y-2.5">
+        <h3 class="font-bold text-sm text-brandNavy">All Catalog Items</h3>
+        <div id="ownerProductList" class="space-y-2.5">
+          <!-- Owner product rows injected here -->
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= STICKY BOTTOM NAVIGATION BAR ================= -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-6 py-2 flex justify-between items-center z-40">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn active flex flex-col items-center gap-0.5 text-brandOrange">
+        <i data-lucide="home" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">Shop</span>
+      </button>
+
+      <button onclick="focusSearch()" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-brandNavy">
+        <i data-lucide="search" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">Search</span>
+      </button>
+
+      <button onclick="switchTab('cart')" id="nav-cart" class="nav-btn relative flex flex-col items-center gap-0.5 text-slate-400 hover:text-brandNavy">
+        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+        <span id="cartBadge" class="hidden absolute -top-1 -right-2 bg-brandOrange text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+        <span class="text-[10px] font-medium">Cart</span>
+      </button>
+
+      <button onclick="switchTab('owner')" id="nav-owner" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-brandNavy">
+        <i data-lucide="store" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium">Owner Admin</span>
+      </button>
+    </nav>
+
+    <!-- ================= PRODUCT DETAIL MODAL (Screen 3 in Reference) ================= -->
+    <div id="productDetailModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto animate-slide-up">
+        <div class="flex justify-between items-center mb-3">
+          <span id="modalCategoryBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-orange-100 text-brandOrange">Category</span>
+          <button onclick="closeProductModal()" class="p-1.5 bg-slate-100 rounded-full text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="bg-slate-100 rounded-2xl h-56 flex items-center justify-center mb-4 overflow-hidden">
+          <img id="modalImage" src="" alt="" class="max-h-full object-contain p-4" />
+        </div>
+
+        <h2 id="modalTitle" class="text-lg font-bold text-brandNavy leading-snug">Product Name</h2>
+        <div class="flex items-center gap-2 mt-1 text-xs text-slate-500">
+          <span class="flex items-center gap-1 text-amber-500 font-bold"><i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400"></i> <span id="modalRating">4.8</span></span>
+          <span>•</span>
+          <span id="modalStock" class="text-emerald-600 font-medium">In Stock (15 left)</span>
+        </div>
+
+        <div class="flex items-baseline gap-2.5 mt-3">
+          <span id="modalPrice" class="text-2xl font-extrabold text-brandOrange">R 0.00</span>
+          <span id="modalOldPrice" class="text-sm text-slate-400 line-through"></span>
+        </div>
+
+        <p id="modalDescription" class="text-xs text-slate-600 leading-relaxed mt-3 bg-slate-50 p-3 rounded-xl border border-slate-100"></p>
+
+        <div class="flex gap-3 mt-5">
+          <button id="modalAddBtn" class="flex-1 bg-brandNavy text-white font-bold py-3 rounded-xl text-sm hover:bg-slate-800 transition">
+            Add to Cart
+          </button>
+          <button id="modalBuyNowBtn" class="flex-1 bg-brandOrange text-white font-bold py-3 rounded-xl text-sm hover:bg-orange-600 transition">
+            Buy Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= OWNER ADD / EDIT PRODUCT MODAL ================= -->
+    <div id="ownerFormModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center">
+      <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 max-h-[92vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4">
+          <h3 id="formModalTitle" class="font-bold text-base text-brandNavy">Add New Product</h3>
+          <button onclick="closeProductForm()" class="p-1.5 bg-slate-100 rounded-full text-slate-600">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="productForm" onsubmit="saveProduct(event)" class="space-y-3">
+          <input type="hidden" id="editProductId" />
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Product Name *</label>
+            <input type="text" id="prodTitle" required placeholder="e.g. Staedtler HB Pencils (Box of 12)" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brandOrange" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+              <select id="prodCategory" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-brandOrange">
+                <option value="Power Tools">Power Tools</option>
+                <option value="Hand Tools">Hand Tools</option>
+                <option value="Writing & Pencils">Writing & Pencils</option>
+                <option value="Notebooks & Paper">Notebooks & Paper</option>
+                <option value="Paint & Supplies">Paint & Supplies</option>
+                <option value="Art & Craft">Art & Craft</option>
+                <option value="Safety Gear">Safety Gear</option>
+                <option value="School Packs">School Packs</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Stock Qty *</label>
+              <input type="number" id="prodStock" required min="0" value="10" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brandOrange" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Selling Price (ZAR) *</label>
+              <input type="number" id="prodPrice" required step="0.01" min="1" placeholder="149.99" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brandOrange" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Was Price (Optional)</label>
+              <input type="number" id="prodOldPrice" step="0.01" placeholder="199.99" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brandOrange" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Product Image URL (or choose preset)</label>
+            <input type="url" id="prodImage" placeholder="https://..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brandOrange" />
+            <div class="flex gap-2 mt-1.5">
+              <button type="button" onclick="setSampleImage('drill')" class="text-[11px] bg-slate-100 px-2 py-1 rounded hover:bg-orange-100">Use Drill Photo</button>
+              <button type="button" onclick="setSampleImage('pencils')" class="text-[11px] bg-slate-100 px-2 py-1 rounded hover:bg-orange-100">Use Pencils Photo</button>
+              <button type="button" onclick="setSampleImage('toolkit')" class="text-[11px] bg-slate-100 px-2 py-1 rounded hover:bg-orange-100">Use Toolbox Photo</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Description</label>
+            <textarea id="prodDesc" rows="2" placeholder="Short details about size, brand, or specs..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-brandOrange"></textarea>
+          </div>
+
+          <button type="submit" class="w-full bg-brandOrange text-white font-bold py-3 rounded-xl text-sm shadow-md hover:bg-orange-600 transition">
+            Save Product to Store
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-brandNavy text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">
+      Added to cart!
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
